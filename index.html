@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Streams Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #0d1117;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-bottom: 1px solid #30363d;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0;
+            border-bottom: 1px solid #30363d;
+            background: #161b22;
+            padding: 0;
+            overflow-x: auto;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-tab {
+            flex: 0 1 auto;
+            min-width: 120px;
+            padding: 16px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 0.95em;
+            font-weight: 500;
+            color: #8b949e;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            text-align: center;
+            white-space: nowrap;
+        }
+        
+        .nav-tab:hover {
+            color: #c9d1d9;
+            background: #1c2128;
+        }
+        
+        .nav-tab.active {
+            color: #58a6ff;
+            border-bottom-color: #58a6ff;
+            background: #0d1117;
+        }
+        
+        .content {
+            padding: 40px;
+            background: #0d1117;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            color: #58a6ff;
+            margin-bottom: 25px;
+            font-size: 2em;
+            font-weight: 700;
+        }
+        
+        h3 {
+            color: #79c0ff;
+            margin-top: 30px;
+            margin-bottom: 16px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        h4 {
+            color: #79c0ff;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        p {
+            line-height: 1.8;
+            color: #c9d1d9;
+            margin-bottom: 15px;
+        }
+        
+        .code-wrapper {
+            position: relative;
+            margin: 15px 0;
+        }
+        
+        .code-block {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-left: 4px solid #58a6ff;
+            padding: 16px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            border-radius: 6px;
+            color: #c9d1d9;
+            line-height: 1.5;
+        }
+        
+        .code-block code {
+            color: #79c0ff;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            opacity: 0;
+            z-index: 10;
+        }
+        
+        .code-wrapper:hover .copy-btn {
+            opacity: 1;
+        }
+        
+        .copy-btn:hover {
+            background: #2ea043;
+        }
+        
+        .copy-btn.copied {
+            background: #3fb950;
+        }
+        
+        .example {
+            background: #161b22;
+            border-left: 4px solid #58a6ff;
+            border: 1px solid #30363d;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        
+        .example strong {
+            color: #79c0ff;
+        }
+        
+        .example p {
+            margin-bottom: 10px;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #c9d1d9;
+        }
+        
+        .practice-problem {
+            background: #1f2d3d;
+            border: 2px solid #ffc300;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        
+        .practice-problem h4 {
+            color: #ffc300;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .practice-problem p {
+            color: #c9d1d9;
+            margin-bottom: 10px;
+        }
+        
+        .practice-problem .code-block {
+            background: #0d1117;
+            border-left-color: #ffc300;
+        }
+        
+        .highlight {
+            background: rgba(255, 195, 0, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+            color: #ffc300;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: #161b22;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th {
+            background: #1f6feb;
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            border-bottom: 1px solid #30363d;
+            padding: 14px;
+            color: #c9d1d9;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background: #0d1117;
+        }
+        
+        .comparison-table strong {
+            color: #79c0ff;
+        }
+        
+        .key-point {
+            background: rgba(56, 139, 253, 0.1);
+            border-left: 4px solid #58a6ff;
+            border: 1px solid #30363d;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-weight: 500;
+            color: #79c0ff;
+        }
+        
+        .warning-box {
+            background: rgba(248, 81, 73, 0.1);
+            border-left: 4px solid #f85149;
+            border: 1px solid #30363d;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 6px;
+            color: #f85149;
+        }
+        
+        .success-box {
+            background: rgba(56, 161, 101, 0.1);
+            border-left: 4px solid #3fb950;
+            border: 1px solid #30363d;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 6px;
+            color: #3fb950;
+        }
+        
+        .footer {
+            background: #161b22;
+            padding: 30px;
+            text-align: center;
+            color: #8b949e;
+            border-top: 1px solid #30363d;
+        }
+        
+        .footer p {
+            margin: 8px 0;
+            color: #8b949e;
+        }
+        
+        code {
+            background: #161b22;
+            color: #79c0ff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        strong {
+            color: #79c0ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☕ Java Streams Guide</h1>
+            <p>Master the Stream API with Functional Interfaces, Operations & Collectors</p>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('intro')">Introduction</button>
+            <button class="nav-tab" onclick="showSection('functional')">Functional Interfaces</button>
+            <button class="nav-tab" onclick="showSection('intermediate')">Intermediate Ops</button>
+            <button class="nav-tab" onclick="showSection('terminal')">Terminal Ops</button>
+            <button class="nav-tab" onclick="showSection('collectors')">Collectors</button>
+            <button class="nav-tab" onclick="showSection('parallel')">Parallel Streams</button>
+            <button class="nav-tab" onclick="showSection('practice')">Practice</button>
+        </div>
+        
+        <div class="content">
+            <!-- Introduction -->
+            <div id="intro" class="section active">
+                <h2>🚀 What are Streams?</h2>
+                <p>Streams are a functional approach to processing collections of data in a declarative way. Introduced in Java 8, they allow you to express complex data manipulations clearly and concisely without explicitly writing loops.</p>
+                
+                <h3>Key Characteristics</h3>
+                <ul>
+                    <li><strong>Functional:</strong> Uses lambda expressions and functional interfaces for clean, readable code</li>
+                    <li><strong>Lazy Evaluation:</strong> Intermediate operations aren't executed until a terminal operation is called (efficiency boost)</li>
+                    <li><strong>Immutable:</strong> Doesn't modify the original collection, creates new data transformations</li>
+                    <li><strong>Pipeline:</strong> Chain multiple operations together for powerful transformations</li>
+                    <li><strong>Parallel Support:</strong> Easy parallelization for performance on large datasets</li>
+                </ul>
+                
+                <h3>Why Use Streams?</h3>
+                <ul>
+                    <li>More readable and expressive than traditional loops</li>
+                    <li>Functional programming paradigm in Java</li>
+                    <li>Built-in support for common operations (filter, map, reduce)</li>
+                    <li>Automatic optimization and parallelization opportunities</li>
+                </ul>
+                
+                <h3>Basic Structure</h3>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">List&lt;Integer&gt; numbers = Arrays.asList(1, 2, 3, 4, 5);
+numbers.stream()                    // Source
+    .filter(n -&gt; n % 2 == 0)      // Intermediate operations
+    .map(n -&gt; n * 2)               // 
+    .forEach(System.out::println);  // Terminal operation</div>
+                </div>
+                
+                <h3>Stream Execution Flow</h3>
+                <div class="example">
+                    <strong>Sequential vs Declarative</strong>
+                    <p><strong>Traditional (Imperative):</strong></p>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">List&lt;Integer&gt; result = new ArrayList&lt;&gt;();
+for (Integer num : numbers) {
+    if (num &gt; 5) {
+        result.add(num * 2);
+    }
+}</div>
+                    </div>
+                    <p><strong>Streams (Declarative):</strong></p>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">List&lt;Integer&gt; result = numbers.stream()
+    .filter(n -&gt; n &gt; 5)
+    .map(n -&gt; n * 2)
+    .collect(Collectors.toList());</div>
+                    </div>
+                </div>
+                
+                <div class="key-point">
+                    💡 <strong>Remember:</strong> Stream = Source → Intermediate Operations → Terminal Operation
+                </div>
+            </div>
+            
+            <!-- Functional Interfaces -->
+            <div id="functional" class="section">
+                <h2>⚙️ Functional Interfaces</h2>
+                <p>Functional interfaces have exactly one abstract method. They're the foundation of the Stream API and enable lambda expressions in Java. The <code>@FunctionalInterface</code> annotation marks a functional interface.</p>
+                
+                <h3>Core Functional Interfaces from java.util.function</h3>
+                
+                <table class="comparison-table">
+                    <tr>
+                        <th>Interface</th>
+                        <th>Method Signature</th>
+                        <th>Purpose</th>
+                        <th>Example Use</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Predicate&lt;T&gt;</strong></td>
+                        <td>boolean test(T t)</td>
+                        <td>Testing/filtering conditions</td>
+                        <td>filter(), match operations</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Function&lt;T, R&gt;</strong></td>
+                        <td>R apply(T t)</td>
+                        <td>Transforming one type to another</td>
+                        <td>map(), flatMap()</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Consumer&lt;T&gt;</strong></td>
+                        <td>void accept(T t)</td>
+                        <td>Processing without returning</td>
+                        <td>forEach(), peek()</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Supplier&lt;T&gt;</strong></td>
+                        <td>T get()</td>
+                        <td>Generating/supplying values</td>
+                        <td>Custom stream generation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BinaryOperator&lt;T&gt;</strong></td>
+                        <td>T apply(T a, T b)</td>
+                        <td>Combining two values</td>
+                        <td>reduce() operations</td>
+                    </tr>
+                    <tr>
+                        <td><strong>UnaryOperator&lt;T&gt;</strong></td>
+                        <td>T apply(T t)</td>
+                        <td>Transform single value (same type)</td>
+                        <td>Custom transformations</td>
+                    </tr>
+                </table>
+                
+                <h3>Detailed Examples</h3>
+                
+                <div class="example">
+                    <strong>🔍 Predicate&lt;T&gt; - Testing Conditions:</strong>
+                    <p>Returns true/false. Perfect for filtering.</p>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// Using Predicate with filter
+Predicate&lt;Integer&gt; isEven = n -&gt; n % 2 == 0;
+Predicate&lt;Integer&gt; isPositive = n -&gt; n &gt; 0;
+
+numbers.stream()
+    .filter(isEven.and(isPositive))  // Combine predicates
+    .forEach(System.out::println);</div>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <strong>🔄 Function&lt;T, R&gt; - Transformation:</strong>
+                    <p>Transforms input to output. Used with map operations.</p>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// Using Function for transformation
+Function&lt;String, Integer&gt; stringLength = String::length;
+Function&lt;Integer, Integer&gt; square = n -&gt; n * n;
+
+words.stream()
+    .map(stringLength)
+    .map(square)
+    .forEach(System.out::println);</div>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <strong>➡️ Consumer&lt;T&gt; - Side Effects:</strong>
+                    <p>No return value. Used for actions like printing or storing.</p>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// Using Consumer for processing
+Consumer&lt;String&gt; printer = System.out::println;
+Consumer&lt;String&gt; sideEffect = s -&gt; logger.log("Processing: " + s);
+
+words.stream()
+    .filter(w -&gt; w.length() &gt; 3)
+    .forEach(printer.andThen(sideEffect));</div>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <strong>📦 Supplier&lt;T&gt; - Generation:</strong>
+                    <p>No input, returns a value. Used for generating new instances.</p>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// Using Supplier
+Supplier&lt;LocalDateTime&gt; timestampSupplier = LocalDateTime::now;
+Supplier&lt;List&lt;String&gt;&gt; listFactory = ArrayList::new;
+
+List&lt;LocalDateTime&gt; timestamps = Stream.generate(timestampSupplier)
+    .limit(5)
+    .collect(Collectors.toList());</div>
+                    </div>
+                </div>
+                
+                <div class="key-point">
+                    💡 <strong>Composing Functional Interfaces:</strong> Many functional interfaces support composition with methods like <code>and()</code>, <code>or()</code>, <code>andThen()</code>, <code>compose()</code> for powerful combinations.
+                </div>
+            </div>
+            
+            <!-- Intermediate Operations -->
+            <div id="intermediate" class="section">
+                <h2>🔿️ Intermediate Operations</h2>
+                <p>These operations return a Stream and can be chained together. They are <span class="highlight">lazy</span> - not executed until a terminal operation is called. This allows for optimization and efficiency.</p>
+                
+                <div class="key-point">
+                    💡 <strong>Lazy Evaluation:</strong> Intermediate operations don't execute until a terminal operation forces them to run! This enables efficient stream processing.
+                </div>
+                
+                <h3>🔍 filter(Predicate)</h3>
+                <p>Keeps only elements matching the condition.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Filter even numbers
+List&lt;Integer&gt; evens = numbers.stream()
+    .filter(n -&gt; n % 2 == 0)
+    .collect(Collectors.toList());
+
+// Chain multiple filters
+numbers.stream()
+    .filter(n -&gt; n &gt; 5)
+    .filter(n -&gt; n &lt; 20)
+    .forEach(System.out::println);</div>
+                </div>
+                
+                <h3>🔄 map(Function)</h3>
+                <p>Transforms each element to another value. Creates a new stream of transformed elements.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Transform to uppercase
+List&lt;String&gt; upper = words.stream()
+    .map(String::toUpperCase)
+    .collect(Collectors.toList());
+
+// Transform to different type
+List&lt;Integer&gt; lengths = words.stream()
+    .map(String::length)
+    .collect(Collectors.toList());
+
+// Chain multiple transformations
+List&lt;Integer&gt; result = numbers.stream()
+    .map(n -&gt; n * 2)
+    .map(n -&gt; n + 10)
+    .collect(Collectors.toList());</div>
+                </div>
+                
+                <h3>🔗 flatMap(Function)</h3>
+                <p>Transform and flatten nested streams. Each element produces a stream, which are all merged.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Flatten nested lists
+List&lt;List&lt;Integer&gt;&gt; nested = Arrays.asList(
+    Arrays.asList(1, 2), 
+    Arrays.asList(3, 4),
+    Arrays.asList(5, 6)
+);
+
+List&lt;Integer&gt; flat = nested.stream()
+    .flatMap(List::stream)
+    .collect(Collectors.toList());  // Result: [1, 2, 3, 4, 5, 6]
+
+// FlatMap with transformation
+List&lt;String&gt; result = words.stream()
+    .flatMap(word -&gt; Arrays.stream(word.split("")))
+    .collect(Collectors.toList()); // Each word split into chars</div>
+                </div>
+                
+                <h3>✨ distinct()</h3>
+                <p>Removes duplicate elements, keeping only unique ones.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Remove duplicates
+List&lt;Integer&gt; unique = Arrays.asList(1, 2, 2, 3, 3, 3, 4).stream()
+    .distinct()
+    .collect(Collectors.toList());  // Result: [1, 2, 3, 4]
+
+// Chain with other operations
+List&lt;Integer&gt; result = numbers.stream()
+    .filter(n -&gt; n % 2 == 0)
+    .distinct()
+    .collect(Collectors.toList());</div>
+                </div>
+                
+                <h3>🗐️ sorted()</h3>
+                <p>Sorts elements in natural order or by custom comparator.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Natural order (ascending)
+List&lt;Integer&gt; sorted = numbers.stream()
+    .sorted()
+    .collect(Collectors.toList());
+
+// Descending order
+List&lt;Integer&gt; descending = numbers.stream()
+    .sorted(Comparator.reverseOrder())
+    .collect(Collectors.toList());
+
+// Custom comparator
+List&lt;String&gt; byLength = words.stream()
+    .sorted(Comparator.comparingInt(String::length))
+    .collect(Collectors.toList());</div>
+                </div>
+                
+                <h3>❎ limit(n) & skip(n)</h3>
+                <p>Limit takes first n elements, skip skips first n elements. Useful for pagination.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Take first 5 elements
+List&lt;Integer&gt; first5 = numbers.stream()
+    .limit(5)
+    .collect(Collectors.toList());
+
+// Skip first 3, take next 5 (elements 4-8)
+List&lt;Integer&gt; pagination = numbers.stream()
+    .skip(3)
+    .limit(5)
+    .collect(Collectors.toList());
+
+// Get last n elements
+List&lt;Integer&gt; last3 = numbers.stream()
+    .skip(Math.max(0, numbers.size() - 3))
+    .collect(Collectors.toList());</div>
+                </div>
+                
+                <h3>🔍 peek(Consumer)</h3>
+                <p>Executes side effects for debugging. Useful with terminal operations.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Debug intermediate values
+numbers.stream()
+    .peek(n -&gt; System.out.println("Original: " + n))
+    .filter(n -&gt; n % 2 == 0)
+    .peek(n -&gt; System.out.println("After filter: " + n))
+    .map(n -&gt; n * 2)
+    .peek(n -&gt; System.out.println("After map: " + n))
+    .forEach(System.out::println);</div>
+                </div>
+            </div>
+            
+            <!-- Terminal Operations -->
+            <div id="terminal" class="section">
+                <h2>🏏 Terminal Operations</h2>
+                <p>These operations trigger the stream processing pipeline and produce a final result. They return non-Stream values or void. A stream can only have <strong>one</strong> terminal operation, and once called, the stream is <strong>consumed</strong> and cannot be reused.</p>
+                
+                <div class="warning-box">
+                    ⚠️ <strong>Important:</strong> Streams can only be used once! After a terminal operation, you cannot reuse the stream.
+                </div>
+                
+                <h3>🌙 forEach(Consumer)</h3>
+                <p>Execute an action on each element. Commonly used for side effects like printing.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Print each element
+numbers.stream()
+    .forEach(System.out::println);
+
+// Custom action
+words.stream()
+    .forEach(word -> logger.log("Processing: " + word));
+
+// forEach with filtering
+numbers.stream()
+    .filter(n -> n % 2 == 0)
+    .forEach(n -> System.out.println("Even: " + n));</div>
+                </div>
+                
+                <h3>📼 collect(Collector)</h3>
+                <p>Accumulate stream elements into a collection or other container. Most flexible terminal operation.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Collect to list
+List&lt;Integer&gt; result = stream.collect(Collectors.toList());
+
+// Collect to set
+Set&lt;String&gt; unique = words.stream()
+    .collect(Collectors.toSet());
+
+// Collect to custom collection
+TreeSet&lt;Integer&gt; sorted = numbers.stream()
+    .collect(Collectors.toCollection(TreeSet::new));
+
+// Collect with transformation
+Map&lt;String, Integer&gt; wordLengths = words.stream()
+    .collect(Collectors.toMap(
+        word -> word,           // key
+        String::length          // value
+    ));</div>
+                </div>
+                
+                <h3>➡️ reduce(BinaryOperator)</h3>
+                <p>Combine all elements into a single value. Useful for aggregations.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Sum without initial value (returns Optional)
+Optional&lt;Integer&gt; sum = numbers.stream()
+    .reduce((a, b) -> a + b);
+if (sum.isPresent()) {
+    System.out.println("Sum: " + sum.get());
+}
+
+// Sum with initial value
+int totalSum = numbers.stream()
+    .reduce(0, (a, b) -> a + b);
+
+// Product of numbers
+int product = numbers.stream()
+    .reduce(1, (a, b) -> a * b);
+
+// Reduce with custom operation
+String concatenated = words.stream()
+    .reduce("", (a, b) -> a + ", " + b)
+    .replaceFirst(", ", "");  // Remove leading comma</div>
+                </div>
+                
+                <h3>📅 count()</h3>
+                <p>Returns the number of elements in the stream.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Count all elements
+long total = numbers.stream().count();
+
+// Count matching elements
+long evenCount = numbers.stream()
+    .filter(n -> n % 2 == 0)
+    .count();
+
+// Count strings longer than 5 characters
+long longWords = words.stream()
+    .filter(w -> w.length() > 5)
+    .count();</div>
+                </div>
+                
+                <h3>🔍 find - findFirst() / findAny()</h3>
+                <p>Find and return an element matching conditions. Returns Optional.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Find first element
+Optional&lt;String&gt; first = words.stream().findFirst();
+
+// Find any even number
+Optional&lt;Integer&gt; anyEven = numbers.stream()
+    .filter(n -> n % 2 == 0)
+    .findAny();
+
+// Usage with Optional
+words.stream()
+    .filter(w -> w.length() > 3)
+    .findFirst()
+    .ifPresent(word -> System.out.println("Found: " + word));
+
+// Provide default
+String result = words.stream()
+    .filter(w -> w.startsWith("X"))
+    .findFirst()
+    .orElse("Not found");</div>
+                </div>
+                
+                <h3>✅ match - anyMatch / allMatch / noneMatch</h3>
+                <p>Test if stream elements match a condition. Returns boolean.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// anyMatch - at least one matches
+boolean hasEven = numbers.stream()
+    .anyMatch(n -> n % 2 == 0);
+
+// allMatch - all must match
+boolean allPositive = numbers.stream()
+    .allMatch(n -> n > 0);
+
+// noneMatch - none must match
+boolean noNegative = numbers.stream()
+    .noneMatch(n -> n < 0);
+
+// Practical example
+boolean isValidEmail = users.stream()
+    .allMatch(u -> u.getEmail().contains("@"));</div>
+                </div>
+                
+                <h3>📈 min() / max()</h3>
+                <p>Find minimum or maximum element. Returns Optional.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Min with natural order
+Optional&lt;Integer&gt; min = numbers.stream()
+    .min(Comparator.naturalOrder());
+
+// Max with natural order
+Optional&lt;Integer&gt; max = numbers.stream()
+    .max(Comparator.naturalOrder());
+
+// Min by custom comparator
+Optional&lt;String&gt; shortest = words.stream()
+    .min(Comparator.comparingInt(String::length));
+
+// Max with reverse order
+Optional&lt;Integer&gt; maxNum = numbers.stream()
+    .max(Integer::compareTo);
+
+// Usage
+numbers.stream()
+    .min(Integer::compareTo)
+    .ifPresent(m -> System.out.println("Minimum: " + m));</div>
+                </div>
+                
+                <div class="key-point">
+                    💡 <strong>Remember:</strong> Terminal operations return non-Stream values (void, long, Optional, boolean, etc.). They trigger execution of the entire pipeline!
+                </div>
+            </div>
+            
+            <!-- Collectors -->
+            <div id="collectors" class="section">
+                <h2>📻 Collectors</h2>
+                <p>Collectors are powerful tools used with <code>collect()</code> to accumulate stream elements into collections, create maps, group data, and compute aggregate values. They're the bridge between streams and traditional collections.</p>
+                
+                <h3>📅 toList() / toSet() / toCollection()</h3>
+                <p>Convert stream elements to different collection types.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// To List
+List&lt;String&gt; list = words.stream()
+    .filter(w -> w.length() > 3)
+    .collect(Collectors.toList());
+
+// To Set (removes duplicates)
+Set&lt;Integer&gt; unique = numbers.stream()
+    .collect(Collectors.toSet());
+
+// To Custom Collection
+TreeSet&lt;String&gt; sorted = words.stream()
+    .collect(Collectors.toCollection(TreeSet::new));
+
+LinkedList&lt;Integer&gt; linked = numbers.stream()
+    .collect(Collectors.toCollection(LinkedList::new));</div>
+                </div>
+                
+                <h3>📇 toMap()</h3>
+                <p>Create a Map from stream elements using key and value functions.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Simple key-value mapping
+Map&lt;String, Integer&gt; lengths = words.stream()
+    .collect(Collectors.toMap(
+        Function.identity(),  // key: the word itself
+        String::length        // value: word length
+    ));
+
+// With duplicate key handling (merge function)
+Map&lt;String, String&gt; map = items.stream()
+    .collect(Collectors.toMap(
+        Item::getCategory,
+        Item::getName,
+        (existing, newVal) -> existing + ", " + newVal  // merge
+    ));
+
+// To LinkedHashMap (preserves insertion order)
+Map&lt;Integer, String&gt; ordered = numbers.stream()
+    .collect(Collectors.toMap(
+        n -> n,
+        n -> "Number: " + n,
+        (a, b) -> a,
+        LinkedHashMap::new  // custom map supplier
+    ));</div>
+                </div>
+                
+                <h3>📄 joining()</h3>
+                <p>Concatenate strings with optional delimiters and affixes.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Simple join
+String result = words.stream()
+    .collect(Collectors.joining(" "));
+// Output: apple banana cherry
+
+// With prefix and suffix
+String wrapped = words.stream()
+    .collect(Collectors.joining(", ", "[", "]"));
+// Output: [apple, banana, cherry]
+
+// Complex example
+String csv = names.stream()
+    .map(n -> n.toUpperCase())
+    .collect(Collectors.joining(",", "Name\"s: ", " (end)"));</div>
+                </div>
+                
+                <h3>📊 groupingBy()</h3>
+                <p>Group stream elements by a key function into a Map.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Group by length
+Map&lt;Integer, List&lt;String&gt;&gt; byLength = words.stream()
+    .collect(Collectors.groupingBy(String::length));
+// {4: ["Java"], 5: ["Apple"], ...}
+
+// Group with custom downstream collector
+Map&lt;Integer, Set&lt;String&gt;&gt; byLengthSet = words.stream()
+    .collect(Collectors.groupingBy(
+        String::length,
+        Collectors.toSet()  // downstream collector
+    ));
+
+// Group and count
+Map&lt;Integer, Long&gt; countByLength = words.stream()
+    .collect(Collectors.groupingBy(
+        String::length,
+        Collectors.counting()
+    ));
+
+// Multi-level grouping
+Map&lt;String, Map&lt;Integer, List&lt;String&gt;&gt;&gt; byTypeAndLength = 
+    words.stream().collect(Collectors.groupingBy(
+        w -> w.charAt(0) + "",  // first letter
+        Collectors.groupingBy(String::length)  // then by length
+    ));</div>
+                </div>
+                
+                <h3>ﺞ partitioningBy()</h3>
+                <p>Partition stream into two groups: true and false based on a predicate.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Partition into even/odd
+Map&lt;Boolean, List&lt;Integer&gt;&gt; evensOdds = numbers.stream()
+    .collect(Collectors.partitioningBy(n -> n % 2 == 0));
+// {true: [2, 4, 6], false: [1, 3, 5]}
+
+// Partition with downstream collector
+Map&lt;Boolean, Long&gt; counts = numbers.stream()
+    .collect(Collectors.partitioningBy(
+        n -> n > 5,
+        Collectors.counting()
+    ));
+// {true: 2, false: 3}
+
+// Partition strings by length
+Map&lt;Boolean, List&lt;String&gt;&gt; longShort = words.stream()
+    .collect(Collectors.partitioningBy(
+        w -> w.length() > 5,
+        Collectors.toSet()  // as Set
+    ));</div>
+                </div>
+                
+                <h3>📁 counting() / summing / averaging</h3>
+                <p>Aggregate operations for statistics.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Count elements
+long count = numbers.stream()
+    .collect(Collectors.counting());
+
+// Sum integers
+int sum = numbers.stream()
+    .collect(Collectors.summingInt(n -> n));
+
+// Sum longs
+long longSum = numbers.stream()
+    .collect(Collectors.summingLong(Long::longValue));
+
+// Average
+double average = numbers.stream()
+    .collect(Collectors.averagingInt(n -> n));
+
+// Complex example - get statistics
+IntSummaryStatistics stats = numbers.stream()
+    .collect(Collectors.summarizingInt(n -> n));
+System.out.println("Count: " + stats.getCount());
+System.out.println("Average: " + stats.getAverage());
+System.out.println("Max: " + stats.getMax());</div>
+                </div>
+                
+                <h3>🤟 Complex Combinations</h3>
+                <p>Compose multiple collectors for powerful transformations.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Group by length, then get counts
+Map&lt;Integer, Long&gt; wordCountByLength = words.stream()
+    .collect(Collectors.groupingBy(
+        String::length,
+        Collectors.counting()
+    ));
+
+// Group by category, then join names
+Map&lt;String, String&gt; categoryNames = products.stream()
+    .collect(Collectors.groupingBy(
+        Product::getCategory,
+        Collectors.mapping(
+            Product::getName,
+            Collectors.joining(", ")
+        )
+    ));
+
+// Most complex: nested grouping with aggregation
+Map&lt;String, Map&lt;String, Long&gt;&gt; analysis = items.stream()
+    .collect(Collectors.groupingBy(
+        Item::getType,
+        Collectors.groupingBy(
+            Item::getStatus,
+            Collectors.counting()
+        )
+    ));</div>
+                </div>
+                
+                <div class="success-box">
+                    ✅ <strong>Pro Tip:</strong> Use downstream collectors to build sophisticated data transformations. Common patterns: groupingBy + counting, groupingBy + toSet, partitioningBy + mapping.
+                </div>
+            </div>
+            
+            <!-- Parallel Streams -->
+            <div id="parallel" class="section">
+                <h2>⚡ Parallel Streams</h2>
+                <p>Process stream elements across multiple processor cores using multiple threads for improved performance on large datasets. Useful for CPU-intensive operations.</p>
+                
+                <h3>Creating Parallel Streams</h3>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Convert sequential to parallel
+List&lt;Integer&gt; numbers = Arrays.asList(1, 2, 3, 4, 5);
+numbers.stream()      // Sequential
+    .parallel()       // Convert to parallel
+    .forEach(System.out::println);
+
+// Create parallel stream directly
+numbers.parallelStream()
+    .filter(n -> n > 2)
+    .map(n -> n * 2)
+    .forEach(System.out::println);</div>
+                </div>
+                
+                <h3>🚀 When to Use Parallel Streams</h3>
+                <ul>
+                    <li><strong>Large datasets:</strong> Generally beneficial with 1000+ elements</li>
+                    <li><strong>Expensive operations:</strong> Processing time should outweigh thread overhead (complex calculations)</li>
+                    <li><strong>CPU-intensive:</strong> Not I/O-bound operations (network, database)</li>
+                    <li><strong>Independent elements:</strong> No shared mutable state between operations</li>
+                    <li><strong>Multi-core available:</strong> System must have multiple processors</li>
+                </ul>
+                
+                <h3>Performance Comparison</h3>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Example: expensive calculation
+private static int expensiveCalculation(int n) {
+    // Simulate heavy computation
+    try {
+        Thread.sleep(10);
+    } catch (InterruptedException e) {}
+    return n * n * n;
+}
+
+public static void testPerformance() {
+    List&lt;Integer&gt; largeList = new ArrayList&lt;&gt;();
+    for (int i = 1; i <= 1000; i++) {
+        largeList.add(i);
+    }
+    
+    // Sequential
+    long startSeq = System.currentTimeMillis();
+    int seqSum = largeList.stream()
+        .map(Main::expensiveCalculation)
+        .reduce(0, Integer::sum);
+    long seqTime = System.currentTimeMillis() - startSeq;
+    
+    // Parallel
+    long startPar = System.currentTimeMillis();
+    int parSum = largeList.parallelStream()
+        .map(Main::expensiveCalculation)
+        .reduce(0, Integer::sum);
+    long parTime = System.currentTimeMillis() - startPar;
+    
+    System.out.println("Sequential: " + seqTime + "ms");
+    System.out.println("Parallel: " + parTime + "ms");
+    System.out.println("Speed up: " + (double)seqTime / parTime + "x");
+}</div>
+                </div>
+                
+                <h3>🔄 Switching Between Sequential and Parallel</h3>
+                <p>You can mix sequential and parallel operations in a single pipeline.</p>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// Start parallel, filter sequentially, map parallel
+List&lt;Integer&gt; result = numbers.parallelStream()
+    .parallel()               // Ensure parallel
+    .filter(n -> n > 5)       // Heavy filtering
+    .sequential()             // Switch to sequential for sorting
+    .sorted()                 // Sorting overhead not worth parallelizing
+    .parallel()               // Back to parallel
+    .map(n -> n * 2)          // Heavy computation
+    .collect(Collectors.toList());
+
+// Important: The last mode (parallel/sequential) before terminal operation is what matters
+List&lt;Integer&gt; finalResult = numbers.parallelStream()
+    .filter(n -> n > 5)
+    .sequential()             // This makes it sequential at end
+    .collect(Collectors.toList());  // Terminal operation uses sequential</div>
+                </div>
+                
+                <h3>⚠️ Parallel Stream Pitfalls</h3>
+                
+                <div class="warning-box">
+                    <strong>1. Stateful Operations:</strong>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// BAD: Stateful lambda with shared counter (race condition!)
+int count = 0;
+numbers.parallelStream()
+    .filter(n -> {
+        count++;  // RACE CONDITION! Don't do this
+        return n > 5;
+    })
+    .forEach(System.out::println);
+
+// GOOD: Use collectors instead
+long correctCount = numbers.parallelStream()
+    .filter(n -> n > 5)
+    .collect(Collectors.counting());</div>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>2. Non-associative Operations:</strong>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// BAD: Subtraction is not associative/commutative
+int result = numbers.parallelStream()
+    .reduce(0, (a, b) -> a - b);  // Wrong results!
+
+// GOOD: Use associative operations
+int correctSum = numbers.parallelStream()
+    .reduce(0, Integer::sum);  // Correct
+
+// GOOD: For non-associative, use sequential
+int subSeq = numbers.stream()
+    .reduce(0, (a, b) -> a - b);  // Correct (sequential)</div>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>3. I/O Operations:</strong>
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <div class="code-block">// BAD: I/O-bound operations don't benefit from parallelism
+List&lt;String&gt; lines = largeList.parallelStream()
+    .map(url -> {
+        try {
+            return readFromNetwork(url);  // Network I/O is slow
+        } catch (Exception e) {
+            return "";
+        }
+    })
+    .collect(Collectors.toList());
+
+// GOOD: Use sequential for I/O operations
+List&lt;String&gt; result = urls.stream()  // Sequential
+    .map(url -> fetchData(url))  // I/O operation
+    .collect(Collectors.toList());</div>
+                    </div>
+                </div>
+                
+                <h3>✅ Parallel Stream Best Practices</h3>
+                <div class="code-wrapper">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <div class="code-block">// 1. Use parallelStream only for large datasets
+if (list.size() > 1000) {
+    result = list.parallelStream()
+        .filter(expensiveFilter)
+        .collect(Collectors.toList());
+} else {
+    result = list.stream()
+        .filter(expensiveFilter)
+        .collect(Collectors.toList());
+}
+
+// 2. Measure and profile
+long start = System.nanoTime();
+List&lt;Integer&gt; result = data.parallelStream()
+    .map(Main::process)
+    .collect(Collectors.toList());
+long duration = System.nanoTime() - start;
+System.out.println("Time: " + duration / 1_000_000 + "ms");
+
+// 3. Avoid parallelism for small tasks
+List&lt;String&gt; small = Arrays.asList("a", "b", "c");
+small.stream()  // Use sequential for small data
+    .map(String::toUpperCase)
+    .collect(Collectors.toList());</div>
+                </div>
+                
+                <div class="key-point">
+                    💡 <strong>Golden Rule:</strong> Profile your code first! Parallel streams add overhead. Use them only when:
+                    <ul style="margin-top: 10px;">
+                    <li>Dataset is large (1000+ elements)</li>
+                    <li>Operations are expensive (CPU-intensive)</li>
+                    <li>Performance actually improves (measure it!)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Practice Problems -->
+            <div id="practice" class="section">
+                <h2>🎯 Practice Problems</h2>
+                <p>Test your understanding with these 8 comprehensive problems. Try solving them before looking at hints! Each problem covers key concepts from the guide.</p>
+                
+                <div class="practice-problem">
+                    <h4>Problem 1: Filter and Transform</h4>
+                    <p>Given a list of numbers [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], filter even numbers and square them, then collect into a list.</p>
+                    <p><strong>Expected output:</strong> [4, 16, 36, 64, 100]</p>
+                    <div class="code-block">
+// Write your solution here:
+List&lt;Integer&gt; numbers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+// TODO: Filter evens, square them, collect to list
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 2: String Processing</h4>
+                    <p>Given a list of words ["apple", "banana", "cherry", "date"], group them by their length, then print the groups.</p>
+                    <p><strong>Expected output:</strong> Groups where keys are lengths (4, 5, 6, 6)</p>
+                    <div class="code-block">
+List&lt;String&gt; words = Arrays.asList("apple", "banana", "cherry", "date");
+// TODO: Group by length using collectors
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 3: Reduce Operation</h4>
+                    <p>Calculate the product of all numbers in [2, 3, 4, 5] using reduce.</p>
+                    <p><strong>Expected output:</strong> 120</p>
+                    <div class="code-block">
+List&lt;Integer&gt; numbers = Arrays.asList(2, 3, 4, 5);
+// TODO: Use reduce to calculate product
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 4: FlatMap</h4>
+                    <p>Given nested lists of integers: [[1, 2], [3, 4], [5, 6]], flatten and collect all into a single list.</p>
+                    <p><strong>Expected output:</strong> [1, 2, 3, 4, 5, 6]</p>
+                    <div class="code-block">
+List&lt;List&lt;Integer&gt;&gt; nested = Arrays.asList(
+    Arrays.asList(1, 2),
+    Arrays.asList(3, 4),
+    Arrays.asList(5, 6)
+);
+// TODO: Use flatMap to flatten
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 5: Multiple Operations</h4>
+                    <p>From a list of people with ages [25, 30, 22, 35, 28], filter those above 25, sort by age descending, and get the names as a comma-separated string.</p>
+                    <p><strong>Note:</strong> Create a Person class with name and age first. Expected output: "John, Mike, Sarah" (or similar based on your names)</p>
+                    <div class="code-block">
+class Person {
+    String name;
+    int age;
+    // constructor, getters...
+}
+
+List&lt;Person&gt; people = Arrays.asList(
+    new Person("Alice", 25),
+    new Person("Bob", 30),
+    new Person("Charlie", 22),
+    new Person("David", 35),
+    new Person("Eve", 28)
+);
+// TODO: Filter age &gt; 25, sort descending, join names
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 6: Partition and Collect</h4>
+                    <p>Partition numbers [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] into even and odd lists using partitioningBy.</p>
+                    <div class="code-block">
+List&lt;Integer&gt; numbers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+// TODO: Use partitioningBy to separate evens and odds
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 7: Custom Filtering</h4>
+                    <p>Create a Predicate that checks if a string contains more than 3 characters, then filter and count matching strings from ["a", "cat", "dog", "elephant"].</p>
+                    <div class="code-block">
+// TODO: Create Predicate for strings with length &gt; 3
+Predicate&lt;String&gt; longString = ...;
+List&lt;String&gt; words = Arrays.asList("a", "cat", "dog", "elephant");
+// TODO: Filter and count
+                    </div>
+                </div>
+                
+                <div class="practice-problem">
+                    <h4>Problem 8: Parallel Stream Performance</h4>
+                    <p>Create a parallel stream that calculates the sum of squares of first 10,000 even numbers. Compare timing with sequential stream (conceptually).</p>
+                    <div class="code-block">
+// TODO: Generate 1-100000, filter evens, square them, sum using parallel stream
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Java Streams Guide • Master functional programming in Java</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Happy coding! 🚀</p>
+        </div>
+    </div>
+    
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Scroll to top
+            document.querySelector('.content').scrollTop = 0;
+        }
+        
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling;
+            const code = codeBlock.innerText;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(code).then(() => {
+                // Show success feedback
+                const originalText = button.innerText;
+                button.innerText = '✓ Copied!';
+                button.classList.add('copied');
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                button.innerText = '❌ Failed';
+                setTimeout(() => {
+                    button.innerText = 'Copy';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
